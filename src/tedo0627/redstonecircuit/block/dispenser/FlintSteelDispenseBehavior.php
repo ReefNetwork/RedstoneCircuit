@@ -1,34 +1,31 @@
 <?php
 
-declare(strict_types=1);
-
 namespace tedo0627\redstonecircuit\block\dispenser;
 
 use pocketmine\block\Air;
+use pocketmine\block\TNT;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\item\FlintSteel;
 use pocketmine\item\Item;
-use pocketmine\math\Facing;
-use pocketmine\math\Vector3;
 use tedo0627\redstonecircuit\block\mechanism\BlockDispenser;
 
-class FlintSteelDispenseBehavior implements DispenseItemBehavior{
+class FlintSteelDispenseBehavior implements DispenseItemBehavior {
 
-    public function dispense(BlockDispenser $block, Item $dispensedItem, Item &$remainingItem) : bool{
-        if(!$dispensedItem instanceof FlintSteel) {
-            return false;
+    public function dispense(BlockDispenser $block, Item $item): ?Item {
+        if (!$item instanceof FlintSteel) return null;
+
+        $side = $block->getSide($block->getFacing());
+        if ($side instanceof Air) {
+            $item->applyDamage(1);
+            $side->getPosition()->getWorld()->setBlock($side->getPosition(), VanillaBlocks::FIRE());
+            return null;
         }
 
-        $blockClicked = $block->getSide($block->getFacing());
-        if($blockClicked instanceof Air){
-            $blockClicked->getPosition()->getWorld()->setBlock($blockClicked->getPosition(), VanillaBlocks::FIRE());
-            $dispensedItem->applyDamage(1);
-            $remainingItem = $dispensedItem;
-            return true;
-        }elseif($blockClicked->onInteract($dispensedItem, Facing::opposite($block->getFacing()), Vector3::zero())) {
-            $remainingItem = $dispensedItem;
-            return true;
+        if ($side instanceof TNT) {
+            $item->applyDamage(1);
+            $side->ignite();
         }
-        return false;
+
+        return null;
     }
 }

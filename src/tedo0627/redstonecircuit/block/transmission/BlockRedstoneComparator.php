@@ -114,7 +114,7 @@ class BlockRedstoneComparator extends RedstoneComparator implements IRedstoneCom
                     if ($item->equals(VanillaItems::AIR())) continue;
                     $stack += $item->getCount() / $item->getMaxStackSize();
                 }
-                $power = 1 + ($stack / $inventory->getSize()) * 14;
+                $power = (int) (1 + ($stack / $inventory->getSize()) * 14);
             }
             return $power;
         }
